@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Organizador Inteligente</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{
+  --bg:#f0f4f8;
+  --card:#ffffff;
+  --text:#0f172a;
+  --primary:#6366f1;
+  --secondary:#8b5cf6;
+  --accent:#22c55e;
+}
+.dark{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --text:#e5e7eb;
+}
+*{box-sizing:border-box;font-family:Segoe UI, sans-serif;}
+body{margin:0;background:var(--bg);color:var(--text);transition:0.3s;}
+header{
+  padding:16px 20px;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+button{
+  background:var(--accent);
+  border:none;
+  color:#022c22;
+  padding:8px 14px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  margin:2px;
+  transition:0.3s;
+}
+button:hover{opacity:0.8;}
+input{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #cbd5f5;
+}
+.container{max-width:1100px;margin:auto;padding:20px;}
+.card{
+  background:var(--card);
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 10px 25px #00000015;
+  transition:0.3s;
+}
+.card:hover{
+  transform: translateY(-3px);
+  box-shadow:0 15px 30px #00000025;
+}
+.hidden{display:none;}
+
+/* ABAS */
+.tabs{display:flex;gap:10px;margin-bottom:15px;}
+.tab{flex:1;padding:10px;border-radius:10px;cursor:pointer;background:#00000010;text-align:center;font-weight:600;transition:0.3s;}
+.tab.active{background:var(--primary);color:white;}
+
+/* CALENDÁRIO */
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px;}
+.day{background:#00000010;border-radius:12px;padding:12px;cursor:pointer;position:relative;transition:0.3s;}
+.day:hover{transform:translateY(-2px);box-shadow:0 8px 20px #00000025;}
+.day.today{outline:3px solid var(--accent);}
+.day.has{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;}
+.badge{position:absolute;bottom:6px;right:8px;background:#00000050;color:#fff;padding:2px 8px;border-radius:12px;font-size:11px;}
+
+/* CHAT */
+.chat{max-height:220px;overflow:auto;font-size:14px;margin-top:10px;}
+.user{color:var(--primary);}
+.ai{color:var(--accent);}
+.questions{margin-top:10px;}
+.questions button{margin:2px;}
+
+/* RODAPÉ */
+footer{text-align:center;opacity:.7;padding:20px;}
+
+/* SELETOR DE CORES */
+.color-options{margin-top:10px;}
+.color-options button{width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;margin:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h2>Organizador Inteligente</h2>
+  <div>
+    <button onclick="toggleTheme()">Modo Dark</button>
+    <button onclick="logout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- LOGIN / CADASTRO -->
+<div id="auth" class="card">
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('criar')">Criar conta</div>
+    <div class="tab" onclick="showTab('entrar')">Entrar</div>
+  </div>
+
+  <div id="criar">
+    <input id="novoNome" placeholder="Seu nome"><br><br>
+    <input id="novoEmail" placeholder="Seu Gmail"><br><br>
+    <button onclick="criarConta()">Criar conta</button>
+  </div>
+
+  <div id="entrar" class="hidden">
+    <input id="emailLogin" placeholder="Seu Gmail"><br><br>
+    <button onclick="entrarConta()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="tabs">
+    <div class="tab active" onclick="showAppTab('organizador')">Organizador</div>
+    <div class="tab" onclick="showAppTab('importancia')">Importância</div>
+    <div class="tab" onclick="showAppTab('cores')">Cores</div>
+  </div>
+
+  <!-- ORGANIZADOR -->
+  <div id="organizador">
+    <h3 id="welcome"></h3>
+    <div class="card">
+      <h4>Nova tarefa</h4>
+      <input id="titulo" placeholder="Título"><br><br>
+      <input id="data" type="date"><br><br>
+      <input id="hora" type="time"><br><br>
+      <button onclick="addTask()">Adicionar</button>
+    </div>
+
+    <div id="taskList"></div>
+
+    <div class="card">
+      <h4>Calendário</h4>
+      <div class="calendar" id="calendar"></div>
+    </div>
+
+    <div class="card">
+      <h4>Assistente</h4>
+      <div class="chat" id="chat"></div>
+      <div class="questions">
+        <button onclick="ask('proxima')">Próxima tarefa</button>
+        <button onclick="ask('hoje')">Tarefas de hoje</button>
+        <button onclick="ask('resumo')">Resumo das tarefas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORTÂNCIA -->
+  <div id="importancia" class="hidden">
+    <div class="card">
+      <h3>Por que organizar tarefas?</h3>
+      <p>
+        Organizar suas tarefas aumenta produtividade, reduz estresse e permite priorizar atividades importantes.
+        Um bom cronograma ajuda a visualizar obrigações e otimizar o tempo.
+      </p>
+    </div>
+  </div>
+
+  <!-- CORES -->
+  <div id="cores" class="hidden">
+    <div class="card">
+      <h3>Escolha a cor principal do site:</h3>
+      <div class="color-options">
+        <button style="background:#6366f1;" onclick="setColor('#6366f1','#8b5cf6','#22c55e')"></button>
+        <button style="background:#ef4444;" onclick="setColor('#ef4444','#f97316','#facc15')"></button>
+        <button style="background:#10b981;" onclick="setColor('#10b981','#14b8a6','#06b6d4')"></button>
+        <button style="background:#f472b6;" onclick="setColor('#f472b6','#ec4899','#db2777')"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  Criado por <strong>Lucas Prates</strong>
+</footer>
+
+<script>
+const auth=document.getElementById("auth");
+const app=document.getElementById("app");
+const criar=document.getElementById("criar");
+const entrar=document.getElementById("entrar");
+
+function showTab(tab){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  event.target.classList.add("active");
+  criar.classList.toggle("hidden",tab!=="criar");
+  entrar.classList.toggle("hidden",tab!=="entrar");
+}
+
+/* CONTA */
+function criarConta(){
+  if(!novoNome.value||!novoEmail.value)return alert("Preencha tudo");
+  localStorage.setItem("conta",JSON.stringify({nome:novoNome.value,email:novoEmail.value}));
+  localStorage.setItem("logado","true");
+  iniciar();
+}
+
+function entrarConta(){
+  const conta=JSON.parse(localStorage.getItem("conta"));
+  if(!conta||emailLogin.value!==conta.email) return alert("Conta não encontrada");
+  localStorage.setItem("logado","true");
+  iniciar();
+}
+
+function iniciar(){
+  const conta=JSON.parse(localStorage.getItem("conta"));
+  if(!conta||!localStorage.getItem("logado"))return;
+  auth.classList.add("hidden");
+  app.classList.remove("hidden");
+  welcome.innerText=`Olá, ${conta.nome}`;
+  carregar();
+}
+
+function logout(){
+  localStorage.removeItem("logado");
+  location.reload();
+}
+
+/* TAREFAS */
+function addTask(){
+  if(!titulo.value||!data.value||!hora.value)return;
+  const t={titulo:titulo.value,data:data.value,hora:hora.value};
+  const tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+  tasks.push(t);
+  tasks.sort((a,b)=>new Date(a.data+"T"+a.hora)-new Date(b.data+"T"+b.hora));
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+  carregar();
+}
+
+function carregar(){
+  taskList.innerHTML="";
+  const tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+  tasks.forEach(t=>{
+    taskList.innerHTML+=`
+      <div class="card">
+        <b>${t.titulo}</b><br>${t.data} às ${t.hora}
+      </div>`;
+  });
+  drawCalendar();
+}
+
+/* CALENDÁRIO */
+function drawCalendar(){
+  calendar.innerHTML="";
+  const tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+  const now=new Date();
+  const y=now.getFullYear(), m=now.getMonth();
+  const days=new Date(y,m+1,0).getDate();
+  const today=now.toISOString().split("T")[0];
+
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const dayTasks=tasks.filter(t=>t.data===ds);
+    const div=document.createElement("div");
+    div.className="day";
+    if(ds===today)div.classList.add("today");
+    if(dayTasks.length)div.classList.add("has");
+    div.innerHTML=d+(dayTasks.length?`<span class="badge">${dayTasks.length}</span>`:"");
+    div.onclick=()=>alert(
+      dayTasks.length
+      ? dayTasks.map(t=>`${t.hora} - ${t.titulo}`).join("\n")
+      : "Nenhuma tarefa"
+    );
+    calendar.appendChild(div);
+  }
+}
+
+/* ASSISTENTE */
+function ask(tipo){
+  const tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+  const now=new Date();
+  let res="Posso ajudar com sua agenda.";
+  if(tipo==='proxima'){
+    const next=tasks.find(t=>new Date(t.data+"T"+t.hora)>now);
+    res=next?`Sua próxima tarefa é "${next.titulo}" em ${next.data} às ${next.hora}.`:"Você não tem próximas tarefas.";
+  } else if(tipo==='hoje'){
+    const hoje=now.toISOString().split("T")[0];
+    const t=tasks.filter(x=>x.data===hoje);
+    res=t.length?`Hoje você tem ${t.length} tarefa(s).`:"Hoje está livre.";
+  } else if(tipo==='resumo'){
+    res=`Você tem ${tasks.length} tarefas cadastradas.`;
+  }
+  chat.innerHTML+=`<div class="ai"><b>Assistente:</b> ${res}</div>`;
+  chat.scrollTop=chat.scrollHeight;
+}
+
+/* ABAS DO APP */
+function showAppTab(tab){
+  document.querySelectorAll("#app .tab").forEach(t=>t.classList.remove("active"));
+  event.target.classList.add("active");
+  document.getElementById("organizador").classList.toggle("hidden",tab!=="organizador");
+  document.getElementById("importancia").classList.toggle("hidden",tab!=="importancia");
+  document.getElementById("cores").classList.toggle("hidden",tab!=="cores");
+}
+
+/* TEMA */
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");
+}
+
+/* ESCOLHER COR */
+function setColor(primary, secondary, accent){
+  document.documentElement.style.setProperty('--primary', primary);
+  document.documentElement.style.setProperty('--secondary', secondary);
+  document.documentElement.style.setProperty('--accent', accent);
+  localStorage.setItem("siteColor", JSON.stringify({primary,secondary,accent}));
+}
+
+/* APLICAR COR SALVA */
+const savedColor=JSON.parse(localStorage.getItem("siteColor"));
+if(savedColor) setColor(savedColor.primary, savedColor.secondary, savedColor.accent);
+
+/* AUTO LOGIN */
+if(localStorage.getItem("logado"))iniciar();
+if(localStorage.getItem("theme")==="dark")document.body.classList.add("dark");
+</script>
+</body>
+</html>
